@@ -196,29 +196,98 @@ function texFromCanvas(c, aniso) {
 
 /** The plaque above a door: hand-lettered name in a wobbly box. */
 function makeSignTexture(name, seed, aniso) {
-  const W = 768, H = 200;
+  const W = 1024, H = 272;
   const { c, x } = inkCanvas(W, H);
   const rnd = mulberry32(seed);
 
   x.strokeStyle = '#14140f';
-  x.lineWidth = 5;
-  jRect(x, 16, 16, W - 32, H - 32, 2.2, rnd, 6);
+  x.lineWidth = 6;
+  jRect(x, 20, 20, W - 40, H - 40, 2.4, rnd, 7);
 
   x.fillStyle = '#14140f';
   x.textAlign = 'center';
   x.textBaseline = 'middle';
-  const size = fitFont(x, name.toUpperCase(), '"Caveat", cursive', 700, W - 110, 116);
+  const size = fitFont(x, name.toUpperCase(), '"Caveat", cursive', 700, W - 130, 168);
   x.save();
-  x.translate(W / 2, H / 2 + size * 0.04);
+  x.translate(W / 2, H / 2 - 8);
   x.rotate((rnd() - 0.5) * 0.018);
   x.fillText(name.toUpperCase(), 0, 0);
   x.restore();
 
   // an underline flick, like someone signed it
   x.strokeStyle = '#14140f';
-  x.lineWidth = 3.5;
-  const uw = Math.min(W - 140, x.measureText(name.toUpperCase()).width * 0.9);
-  jLine(x, (W - uw) / 2, H - 52, (W + uw) / 2, H - 50, 2.4, rnd);
+  x.lineWidth = 4.5;
+  const uw = Math.min(W - 170, x.measureText(name.toUpperCase()).width * 0.92);
+  jLine(x, (W - uw) / 2, H - 62, (W + uw) / 2, H - 59, 2.6, rnd);
+
+  return texFromCanvas(c, aniso);
+}
+
+/** Greedy word wrap at the current font. */
+function wrapWords(x, text, maxW) {
+  const words = text.split(/\s+/);
+  const lines = [];
+  let line = '';
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (line && x.measureText(test).width > maxW) { lines.push(line); line = w; }
+    else line = test;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/**
+ * Shrink the type until the wrapped block fits the box in both directions.
+ * "Trainings For Pupils" has to hold its own next to "Fees".
+ */
+function fitBlock(x, text, family, weight, maxW, maxH, startPx) {
+  let out = null;
+  for (let px = startPx; px >= 14; px -= 2) {
+    x.font = `${weight} ${px}px ${family}`;
+    const lines = wrapWords(x, text, maxW);
+    const lh = px * 1.06;
+    out = { px, lines, lh };
+    if (lines.length * lh <= maxH && lines.every(l => x.measureText(l).width <= maxW)) break;
+  }
+  x.font = `${weight} ${out.px}px ${family}`;
+  return out;
+}
+
+/**
+ * The name lettered onto the door leaf itself, so a door is legible as a
+ * navigation item even when you're stood right in front of it and the plaque
+ * above the frame is out of shot.
+ */
+function makeDoorPlateTexture(name, seed, aniso) {
+  const W = 520, H = 564;
+  const { c, x } = inkCanvas(W, H);
+  const rnd = mulberry32(seed);
+
+  x.strokeStyle = '#14140f';
+  x.lineWidth = 4;
+  jRect(x, 22, 22, W - 44, H - 44, 2, rnd, 5);
+
+  x.fillStyle = '#14140f';
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+
+  const block = fitBlock(x, name.toUpperCase(), '"Caveat", cursive', 700, W - 76, H - 152, 132);
+  const top = H / 2 - ((block.lines.length - 1) * block.lh) / 2 - 30;
+  block.lines.forEach((line, i) => {
+    x.save();
+    x.translate(W / 2, top + i * block.lh);
+    x.rotate((rnd() - 0.5) * 0.02);
+    x.fillText(line, 0, 0);
+    x.restore();
+  });
+
+  // a small hand-drawn arrow, so it reads as "this way in"
+  const ay = H - 96;
+  x.lineWidth = 5;
+  jLine(x, W / 2 - 46, ay, W / 2 + 46, ay, 2, rnd);
+  jLine(x, W / 2 + 20, ay - 26, W / 2 + 48, ay, 2, rnd);
+  jLine(x, W / 2 + 20, ay + 26, W / 2 + 48, ay, 2, rnd);
 
   return texFromCanvas(c, aniso);
 }
@@ -944,16 +1013,36 @@ function buildDoor(def, index) {
     return m;
   };
 
+  // Same as `slab`, but able to face the other way: a DoubleSide plane viewed
+  // from behind shows its texture mirrored, so the back of the leaf gets a
+  // copy spun 180° about Y rather than a backwards word.
+  const plateTex = makeDoorPlateTexture(def.name, 900 + index * 53, MAX_ANISO);
+  const plate = (w, h, mat, ox, oy, oz, flip) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    m.position.set(ox + w / 2, oy + h / 2, oz);
+    if (flip) m.rotation.y = Math.PI;
+    return m;
+  };
+
   leaf.add(slab(DOOR_W, DOOR_H, MAT.ink, 0, 0, 0));
   for (const s of [1, -1]) {
     leaf.add(slab(DOOR_W - 0.20, DOOR_H - 0.20, MAT.paper, 0.10, 0.10, s * 0.035));
-    // two recessed panels per face
-    for (const [py, ph] of [[0.42, 1.5], [2.16, 1.5]]) {
-      leaf.add(slab(DOOR_W - 0.86, ph, MAT.ink,   0.43, py, s * 0.05));
-      leaf.add(slab(DOOR_W - 1.02, ph - 0.16, MAT.paper, 0.51, py + 0.08, s * 0.065));
-    }
+
+    // lower panel: plain moulding
+    leaf.add(slab(DOOR_W - 0.86, 1.28, MAT.ink,   0.43, 0.40, s * 0.05));
+    leaf.add(slab(DOOR_W - 1.02, 1.12, MAT.paper, 0.51, 0.48, s * 0.065));
+
+    // upper panel: the door's name, lettered straight onto the leaf
+    leaf.add(slab(DOOR_W - 0.86, 1.55, MAT.ink, 0.43, 2.02, s * 0.05));
+    leaf.add(plate(
+      DOOR_W - 1.00, 1.41,
+      flat(0xffffff, { map: plateTex }),
+      0.50, 2.09, s * 0.065,
+      s < 0
+    ));
+
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), MAT.ink);
-    knob.position.set(DOOR_W - 0.30, 1.08, s * 0.1);
+    knob.position.set(DOOR_W - 0.30, 1.05, s * 0.1);
     leaf.add(knob);
   }
 
@@ -962,13 +1051,13 @@ function buildDoor(def, index) {
   tipRef.position.set(DOOR_W, 0, 0);
   leaf.add(tipRef);
 
-  /* -- the name plaque -- */
+  /* -- the name plaque above the frame -- */
   const sign = new THREE.Group();
-  sign.add(flatPanel(3.0, 0.86, MAT.ink, 0));
-  sign.add(flatPanel(2.84, 0.72, flat(0xffffff, {
+  sign.add(flatPanel(3.5, 1.05, MAT.ink, 0));
+  sign.add(flatPanel(3.32, 0.88, flat(0xffffff, {
     map: makeSignTexture(def.name, 500 + index * 37, MAX_ANISO)
   }), 0.014));
-  sign.position.set(wallX + inward * 0.05, DOOR_H + 0.82, def.z);
+  sign.position.set(wallX + inward * 0.05, DOOR_H + 0.90, def.z);
   faceIntoRoom(sign, side);
   sign.rotation.z = (index % 2 ? 1 : -1) * 0.013;   // hung very slightly crooked
   world.add(sign);
@@ -1993,15 +2082,35 @@ window.addEventListener('orientationchange', () => setTimeout(onResize, 250));
 const clock = new THREE.Clock();
 let running = false;
 
+/**
+ * Physics runs on a fixed 60 Hz sub-step rather than on the frame delta.
+ * Simply clamping the delta makes a slow device run the whole game in slow
+ * motion — the stickman covers less ground per second on a cheap phone than on
+ * a desktop. Sub-stepping keeps his speed identical down to ~8 fps, and the
+ * step budget stops a long stall (an alt-tab, a stolen focus) from being
+ * "caught up" in one enormous lurch through a wall.
+ */
+const FIXED_DT = 1 / 60;
+const MAX_SUBSTEPS = 8;
+let accumulator = 0;
+
 function tick() {
-  const dt = Math.min(clock.getDelta(), 1 / 20);   // clamp after a tab switch
   if (!running) return;
 
-  boilTime.value += dt;
+  const frameDt = Math.min(clock.getDelta(), 0.25);
+  boilTime.value += frameDt;
 
-  stepPlayer(dt);
+  accumulator += frameDt;
+  let steps = 0;
+  while (accumulator >= FIXED_DT && steps < MAX_SUBSTEPS) {
+    stepPlayer(FIXED_DT);
+    accumulator -= FIXED_DT;
+    steps++;
+  }
+  if (steps === MAX_SUBSTEPS) accumulator = 0;   // too far behind; drop the debt
+
   updateDoorColliders();
-  updateCamera(dt);
+  updateCamera(frameDt);
   updatePrompt();
 
   renderer.render(scene, camera);

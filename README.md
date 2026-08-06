@@ -95,12 +95,26 @@ frames and door trim their weight. Thin pen lines use a shared `LineBasicMateria
 with a small vertex-jitter patched into its shader on a stepped clock, so the ink
 "boils" ~8 times a second the way redrawn animation does.
 
-**Textures.** The six door signs, eighteen artworks and the wall text are all
+**Textures.** The door signage, eighteen artworks and the wall text are all
 drawn to `<canvas>` at boot with a wobbling-line helper, then uploaded as
 `CanvasTexture`. That is why the handwriting fonts have to resolve before the
 world is built, and why the preloader has real work to report.
 
-**Movement.** Acceleration + friction + gravity, with a collision pass that
+**Door signage.** Each door is labelled twice, so it reads as a navigation item
+from anywhere in the hall: a large plaque on the wall above the frame, and the
+name lettered onto the leaf itself with a little "this way" arrow, for when
+you're stood close and the plaque is out of shot. Long names wrap and shrink to
+fit automatically — "Trainings For Pupils" sets to three lines on the leaf and
+one on the plaque without any per-door tuning. The leaf's back face carries a
+copy spun 180°, because a `DoubleSide` plane viewed from behind would otherwise
+show the word mirrored once the door swings open.
+
+**Movement.** Physics runs on a fixed 60 Hz sub-step, not on the frame delta —
+clamping the delta instead makes a slow device run the game in slow motion, so
+the character covers less ground per second on a cheap phone than on a desktop.
+Sub-stepping holds his speed constant down to ~8 fps, with a step budget so a
+long stall can't be caught up in one lurch through a wall. On top of that:
+acceleration + friction + gravity, with a collision pass that
 clamps to the room shell, pushes out of the rope stanchions, and treats any door
 leaf swung into the room as a capsule segment. Input is deliberately
 **world-relative, not camera-relative**: the camera follows the stickman's facing
