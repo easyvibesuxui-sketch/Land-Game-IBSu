@@ -161,20 +161,115 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6.5 L18 17.8"/><path d="M17.8 6.2 L6.2 18"/></svg>
     </button>
     <div class="paper__body">
-      <span class="paper__eyebrow">A very short manual</span>
-      <h2 class="paper__title" id="helpTitle">How to play</h2>
+      <span class="paper__eyebrow" id="helpEyebrow">A very short manual</span>
+      <h2 class="paper__title" id="helpTitle">How to move</h2>
       <div class="paper__rule" aria-hidden="true">
         <svg viewBox="0 0 300 12" preserveAspectRatio="none"><path d="M2 7 C 60 2, 120 11, 180 5 S 280 3, 298 8" /></svg>
       </div>
-      <ul class="paper__list">
-        <li><b>Walk</b> — <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys. On a phone, drag the joystick.</li>
-        <li><b>Point &amp; click</b> — click anywhere on the floor and the stickman walks there. Click a door and he walks over and opens it.</li>
-        <li><b>Jump</b> — <kbd>Space</kbd> or the <b>JUMP</b> button.</li>
-        <li><b>Open a door</b> — stand close, then <kbd>E</kbd> / <kbd>Enter</kbd> or the <b>OPEN</b> button.</li>
-        <li>Six doors line the hall. Each one leads to a corner of IBSU admissions.</li>
-      </ul>
+
+      <!-- ── controls: keyboard on desktop, on-screen pads on touch ──── -->
+      <div class="guide">
+
+        <div class="guide__row guide__row--key guide__row--walk">
+          <div class="guide__keys">
+            <div class="keypad">
+              <span class="cap cap--up">↑</span>
+              <span class="cap">←</span><span class="cap">↓</span><span class="cap">→</span>
+            </div>
+            <span class="guide__or">or</span>
+            <div class="keypad">
+              <span class="cap cap--up">W</span>
+              <span class="cap">A</span><span class="cap">S</span><span class="cap">D</span>
+            </div>
+          </div>
+          <div class="guide__what">
+            <b>Walk</b>
+            <span><b>↑</b> goes into the hall, <b>↓</b> comes back, <b>←</b> and <b>→</b> cross it.</span>
+          </div>
+        </div>
+
+        <div class="guide__row guide__row--touch">
+          <div class="guide__keys">
+            <span class="pad pad--stick" aria-hidden="true"><i></i></span>
+          </div>
+          <div class="guide__what">
+            <b>Walk</b>
+            <span>Drag the joystick, bottom-left. Push it away from you to head into the hall.</span>
+          </div>
+        </div>
+
+        <div class="guide__row guide__row--key">
+          <div class="guide__keys"><span class="cap cap--space">Space</span></div>
+          <div class="guide__what">
+            <b>Jump</b>
+            <span>Hops him off the floor. Nothing up there — but go on.</span>
+          </div>
+        </div>
+
+        <div class="guide__row guide__row--touch">
+          <div class="guide__keys"><span class="pad">JUMP</span></div>
+          <div class="guide__what">
+            <b>Jump</b>
+            <span>The round button, bottom-right.</span>
+          </div>
+        </div>
+
+        <div class="guide__row guide__row--key">
+          <div class="guide__keys">
+            <span class="cap">E</span>
+            <span class="guide__or">or</span>
+            <span class="cap cap--wide">Enter</span>
+          </div>
+          <div class="guide__what">
+            <b>Open the door</b>
+            <span>Walk onto the ring drawn in front of it, then press.</span>
+          </div>
+        </div>
+
+        <div class="guide__row guide__row--touch">
+          <div class="guide__keys"><span class="pad">OPEN</span></div>
+          <div class="guide__what">
+            <b>Open the door</b>
+            <span>Walk onto the ring in front of it — <b>OPEN</b> appears, then tap it.</span>
+          </div>
+        </div>
+
+        <div class="guide__row guide__row--key">
+          <div class="guide__keys">
+            <span class="cap cap--icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 3 L5 19 L9.2 15.1 L12 21 L14.6 19.7 L11.8 14 L17 13.6 Z"/></svg>
+            </span>
+          </div>
+          <div class="guide__what">
+            <b>Or just click</b>
+            <span>Click the floor and he walks there. Click a door and he opens it.</span>
+          </div>
+        </div>
+
+        <div class="guide__row guide__row--touch">
+          <div class="guide__keys">
+            <span class="cap cap--icon cap--tap" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <circle class="solid" cx="12" cy="12" r="3.3" />
+                <path d="M6.1 6.1a8.4 8.4 0 0 0 0 11.8" />
+                <path d="M17.9 17.9a8.4 8.4 0 0 0 0-11.8" />
+              </svg>
+            </span>
+          </div>
+          <div class="guide__what">
+            <b>Or just tap</b>
+            <span>Tap the floor and he walks there. Tap a door and he opens it.</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── the six doors, as navigation ───────────────────────────── -->
+      <p class="guide__lead">Six doors line the hall — three on your left, three on your right.
+        Walk to one, or jump straight there:</p>
+      <div class="guide__doors" id="guideDoors"></div>
       <div class="paper__actions">
-        <button class="btn btn--go" id="helpOk" type="button"><span>Got it</span></button>
+        <button class="btn btn--go" id="helpOk" type="button"><span id="helpOkLabel">Got it</span></button>
       </div>
     </div>
   </div>

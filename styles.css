@@ -490,10 +490,165 @@ body.is-touch .hint     { display: none; }
   margin: 0 0 18px;
 }
 
-.paper__list { margin: 0 0 20px; padding: 0 0 0 18px; }
-.paper__list li { font-size: 15px; line-height: 1.6; color: var(--ink-soft); margin-bottom: 9px; }
-.paper__list b   { color: var(--ink); }
-.paper__list kbd { margin: 0 1px; font-size: 12px; padding: 2px 5px; }
+/* ── the keyboard guide ───────────────────────────────────────────────── */
+
+.guide {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin-bottom: 18px;
+}
+
+.guide__row {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.guide__keys {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* A phone has no Space bar and no E key, so the guide swaps in the on-screen
+   pads it actually has. Exactly one set is ever visible. */
+.guide__row--touch { display: none; }
+body.is-touch .guide__row--key   { display: none; }
+body.is-touch .guide__row--touch { display: grid; }
+
+/* stand-ins for the on-screen controls */
+.pad {
+  display: grid;
+  place-items: center;
+  min-width: 62px;
+  height: 40px;
+  padding: 0 12px;
+  border: 3px solid var(--ink);
+  border-radius: 50% 47% 53% 50% / 50% 53% 47% 50%;
+  background: var(--paper);
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 1.2px;
+  line-height: 1;
+  box-shadow: 2px 2px 0 rgba(20, 20, 15, .16);
+}
+.pad--stick { width: 58px; height: 58px; min-width: 0; padding: 0; position: relative; }
+.pad--stick i {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--ink);
+  border-radius: 50% 48% 52% 50% / 52% 50% 50% 48%;
+  background: var(--ink);
+  transform: translate(6px, 4px);
+}
+
+/* Two full key clusters won't sit side by side in the keys column, and left
+   to wrap they drag the "or" out to one side. Stack them instead. */
+.guide__row--walk .guide__keys { flex-direction: column; gap: 4px; }
+
+.guide__or {
+  font-size: 12px;
+  color: var(--ink-faint);
+  font-style: italic;
+}
+
+.guide__what { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.guide__what > b {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.1;
+}
+.guide__what > span { font-size: 13.5px; line-height: 1.45; color: var(--ink-soft); }
+.guide__what > span b { color: var(--ink); font-weight: 700; }
+
+/* keycaps — same ink language as the <kbd> chips, but sized for a diagram */
+.cap {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border: 2.5px solid var(--ink);
+  border-radius: 8px 7px 9px 7px;
+  background: var(--paper);
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+  box-shadow: 2px 2px 0 rgba(20, 20, 15, .16);
+}
+.cap--wide  { min-width: 54px; font-size: 14px; }
+.cap--space { min-width: 116px; font-size: 15px; }
+.cap--icon  { min-width: 34px; height: 34px; }
+.cap--icon svg { width: 17px; height: 17px; fill: var(--ink); }
+
+/* the tap glyph is drawn, not filled — inline fill="none" would lose to the
+   rule above, so scope it here instead */
+.cap--tap svg { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.cap--tap svg .solid { fill: var(--ink); stroke: none; }
+
+/* The arrow / WASD cluster: top key centred over a row of three.
+   Both rows must be pinned explicitly. Placing only the top key at column 2
+   leaves the auto-placement cursor sitting at column 3, so the next key lands
+   beside it and the cross collapses into a 2x2 block. */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  grid-template-rows: auto auto;
+  justify-content: center;
+  gap: 4px;
+}
+.cap--up { grid-area: 1 / 2; }
+.keypad .cap:not(.cap--up) { grid-row: 2; }
+
+/* the six doors, doubling as a jump-straight-there menu */
+.guide__lead {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  margin: 0 0 10px;
+}
+.guide__doors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+.door-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px 7px;
+  border: 2.5px solid var(--ink);
+  border-radius: 22px 18px 24px 19px / 18px 24px 18px 22px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .14s ease, background .14s ease, color .14s ease;
+}
+.door-chip::before {
+  content: attr(data-side);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  color: var(--ink-faint);
+  transition: color .14s ease;
+}
+.door-chip:hover { background: var(--ink); color: var(--paper); transform: rotate(-1.2deg) translateY(-1px); }
+.door-chip:hover::before { color: rgba(253, 253, 251, .65); }
+.door-chip:active { transform: scale(.96); }
+.door-chip[data-visited="true"] { border-style: dashed; opacity: .62; }
 
 /* auto-open status strip */
 .paper__status {
@@ -596,6 +751,20 @@ body.is-touch .hint     { display: none; }
   .counter svg { width: 15px; height: 15px; }
   .icon-btn { width: 32px; height: 32px; }
   .icon-btn svg { width: 16px; height: 16px; }
+}
+
+/* The guide needs its two columns; below this it stacks, and everything
+   tightens so the whole card still fits a phone without much scrolling. */
+@media (max-width: 460px) {
+  .guide__row { grid-template-columns: 1fr; gap: 6px; justify-items: center; text-align: center; }
+  .guide__what { align-items: center; }
+  .guide__what > b { font-size: 20px; }
+  .guide__what > span { font-size: 12.5px; }
+  .guide { gap: 11px; margin-bottom: 15px; }
+  .guide__doors { justify-content: center; margin-bottom: 15px; }
+  .guide__lead { text-align: center; font-size: 12.5px; margin-bottom: 9px; }
+  .door-chip { font-size: 15px; padding: 5px 11px 6px; }
+  .pad--stick { width: 50px; height: 50px; }
 }
 
 @media (max-width: 400px) {

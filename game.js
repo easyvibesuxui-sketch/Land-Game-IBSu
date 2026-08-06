@@ -1259,6 +1259,7 @@ const input = {
 };
 
 let busy = false;         // true while a door cutscene / modal is up
+let guideOpen = false;    // true while the how-to-move guide is up
 let hintDismissed = false;
 
 const isTouch = window.matchMedia('(pointer: coarse)').matches ||
@@ -1437,7 +1438,7 @@ function stepPlayer(dt) {
      which keeps "W" pointing into the screen anyway.                       */
   wish.set(0, 0, 0);
 
-  if (!busy) {
+  if (!busy && !guideOpen) {
     const k = readKeys();
     let ix = k.x, iz = k.z;
     if (joy.active) { ix += joy.x; iz += -joy.y; }
@@ -1481,7 +1482,7 @@ function stepPlayer(dt) {
   /* --- jump / gravity --------------------------------------------------- */
   if (input.jump) {
     input.jump = false;
-    if (grounded && !busy) {
+    if (grounded && !busy && !guideOpen) {
       vy = JUMP_V;
       grounded = false;
       audio.jump();                       // full volume, by design
@@ -1798,7 +1799,7 @@ function updatePrompt() {
 }
 
 function tryInteract() {
-  if (busy || !grounded) return;
+  if (busy || guideOpen || !grounded) return;
   const d = findNearDoor();
   if (d) openDoor(d);
 }
@@ -1965,8 +1966,49 @@ function hideModal() {
 const helpLayer = document.getElementById('helpLayer');
 const helpScrim = document.getElementById('helpScrim');
 const helpPaper = helpLayer.querySelector('.paper');
+const helpEyebrow = document.getElementById('helpEyebrow');
+const helpOkLabel = document.getElementById('helpOkLabel');
+const guideDoors = document.getElementById('guideDoors');
+
+const SEEN_KEY = 'ibsu-gallery-guide-seen';
+
+/** Best-effort — private browsing can make localStorage throw on access. */
+function hasSeenGuide() {
+  try { return localStorage.getItem(SEEN_KEY) === '1'; } catch (_) { return false; }
+}
+function rememberGuide() {
+  try { localStorage.setItem(SEEN_KEY, '1'); } catch (_) { /* no harm */ }
+}
+
+/**
+ * The six doors listed as a menu, so the guide answers "where can I go?"
+ * as well as "which keys?". Built from DOOR_DEFS so it can never drift out
+ * of sync with the room.
+ */
+function buildGuideDoors() {
+  guideDoors.innerHTML = '';
+  for (const d of doors) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'door-chip';
+    chip.dataset.side = d.side === 'L' ? 'LEFT' : 'RIGHT';
+    chip.dataset.visited = String(d.visited);
+    chip.textContent = d.name;
+    chip.addEventListener('click', () => {
+      hideHelp();
+      window.IBSUGallery.goToDoor(d.name);
+    });
+    guideDoors.appendChild(chip);
+  }
+}
 
 function showHelp() {
+  buildGuideDoors();
+  guideOpen = true;
+  const first = !hasSeenGuide();
+  helpEyebrow.textContent = first ? 'Before you set off' : 'A very short manual';
+  helpOkLabel.textContent = first ? 'Start exploring' : 'Got it';
+
   helpLayer.classList.add('is-open');
   helpLayer.setAttribute('aria-hidden', 'false');
   audio.ui();
@@ -1978,6 +2020,8 @@ function showHelp() {
 
 function hideHelp() {
   if (!helpLayer.classList.contains('is-open')) return;
+  guideOpen = false;
+  rememberGuide();
   gsap.to(helpScrim, { opacity: 0, duration: 0.22 });
   gsap.to(helpPaper, {
     opacity: 0, y: 16, scale: 0.95, duration: 0.24,
@@ -2098,6 +2142,13 @@ function tick() {
   if (!running) return;
 
   const frameDt = Math.min(clock.getDelta(), 0.25);
+
+  // The guide is a real modal: input doesn't reach the game, so the scene is
+  // static behind it. Stop redrawing — a live canvas under a full-screen
+  // backdrop-filter forces the compositor to re-blur every single frame, which
+  // is the most expensive thing on the page and buys nothing here.
+  if (guideOpen) return;
+
   boilTime.value += frameDt;
 
   accumulator += frameDt;
@@ -2134,6 +2185,9 @@ window.IBSUGallery = {
       ? doors[which]
       : doors.find(d => d.name.toLowerCase() === String(which).toLowerCase());
     if (!door || busy) return false;
+    // The guide blocks input, so asking for a door while it's up would
+    // otherwise queue a walk that never happens. Get it out of the way.
+    if (guideOpen) hideHelp();
     input.navTarget = door.anchor.clone();
     input.pendingDoor = door;
     dismissHint();
@@ -2247,8 +2301,14 @@ async function boot() {
     onComplete() { preloader.style.display = 'none'; }
   });
 
-  // let the hint linger, then fade it if the player hasn't moved
-  setTimeout(dismissHint, 14000);
+  // First visit: open the guide once the hall is on screen, so nobody has to
+  // guess which keys do what or go hunting for the "?" button. Afterwards it
+  // stays out of the way and only opens on request.
+  if (!hasSeenGuide()) {
+    setTimeout(showHelp, 900);
+  } else {
+    setTimeout(dismissHint, 14000);
+  }
 }
 
 boot();

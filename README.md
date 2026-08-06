@@ -72,6 +72,24 @@ click targets are all generated from it.
 
 ---
 
+## The guide
+
+First-time visitors get a **How to move** card as soon as the hall appears —
+a drawn keyboard diagram (the arrow cross, WASD, Space, E) rather than a
+paragraph of prose, plus the six doors listed as clickable chips that walk the
+stickman straight there. It remembers itself in `localStorage`, so it only
+interrupts once; the **?** button reopens it any time.
+
+On a touch device the same card swaps the key caps for the on-screen controls
+that actually exist — joystick, **JUMP**, **OPEN** — since a phone has no Space
+bar to press.
+
+The guide is properly modal: input doesn't reach the game behind it, and the
+render loop stops while it's up. That second part matters — a live WebGL canvas
+under a full-screen `backdrop-filter: blur()` forces the compositor to re-blur
+every frame, and it's shown to every first-time visitor at the exact moment the
+page is busiest.
+
 ## Controls
 
 | | Desktop | Mobile |
