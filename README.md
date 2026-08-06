@@ -188,3 +188,22 @@ IBSUGallery.setMuted(true);
 - `prefers-reduced-motion` is respected for the UI animations.
 - The game pauses when the tab is hidden and resumes cleanly, including after the
   auto-opened tab steals focus.
+
+---
+
+## `dist/index.html`
+
+A generated single-file build: Three.js and GSAP bundled in with esbuild, both
+fonts inlined as base64, no external requests at all. It exists because some
+hosts can only be handed one self-contained file, and because a strict CSP
+blocks CDN scripts.
+
+It is a build artifact, not the source. Edit `game.js`, then regenerate:
+
+```bash
+npx esbuild game.js --bundle --format=iife --minify --target=es2020 --outfile=bundle.js
+```
+
+…and inline `bundle.js`, `styles.css`, the fonts and the markup from
+`index.html` into one document. The hand-maintained multi-file version at the
+repo root is what normal hosting should serve.
