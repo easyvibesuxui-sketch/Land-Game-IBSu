@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#fdfdfb" />
+<title>IBSU — The Ink Gallery · Entrant</title>
+<meta name="description" content="An interactive ink-sketch gallery. Walk the stickman to a door and step into IBSU admissions." />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23fdfdfb'/%3E%3Ccircle cx='32' cy='22' r='11' fill='%2314140f'/%3E%3Cpath d='M32 33v14M32 38l-9 8M32 38l9 8M32 47l-7 10M32 47l7 10' stroke='%2314140f' stroke-width='4.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="styles.css" />
+
+<!-- GSAP (animation) — classic script, exposes window.gsap -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+
+<!-- Three.js r169 as ES modules -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+
+<body>
+
+<!-- ═══════════════ PRELOADER ═══════════════ -->
+<div id="preloader" class="preloader">
+  <div class="preloader__inner">
+    <svg class="preloader__mark" viewBox="0 0 120 120" aria-hidden="true">
+      <path class="ink-draw" d="M22 96 C 10 60, 30 16, 60 16 C 90 16, 110 60, 98 96" />
+      <path class="ink-draw" d="M20 97 L 100 97" />
+      <circle class="ink-blob" cx="60" cy="58" r="15" />
+      <path class="ink-thin" d="M60 73 L 60 88 M60 78 L 50 86 M60 78 L 70 86 M60 88 L 53 97 M60 88 L 67 97" />
+    </svg>
+    <h1 class="preloader__title">Loading<span class="dots"><i>.</i><i>.</i><i>.</i></span></h1>
+    <div class="preloader__bar" role="progressbar" aria-label="Loading progress">
+      <div class="preloader__fill" id="preloaderFill"></div>
+    </div>
+    <p class="preloader__note" id="preloaderNote">sharpening the pencils</p>
+  </div>
+</div>
+
+<!-- ═══════════════ GAME CANVAS ═══════════════ -->
+<canvas id="scene" aria-label="Interactive ink gallery"></canvas>
+<div class="paper-grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<!-- ═══════════════ UI OVERLAY ═══════════════ -->
+<header class="logo" id="logo">
+  <svg class="logo__mark" viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M10 54 C 3 30, 16 8, 32 8 C 48 8, 61 30, 54 54" />
+    <path d="M8 55 L 56 55" />
+    <path d="M22 55 L 22 34 M42 55 L 42 34" />
+  </svg>
+  <div class="logo__text">
+    <strong>IBSU</strong>
+    <span>Entrant&nbsp;Gallery</span>
+  </div>
+</header>
+
+<div class="topbar-right">
+  <div class="counter" id="counter" title="Doors opened">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><circle cx="13" cy="12" r="1.1"/></svg>
+    <span id="counterText">0 / 6</span>
+  </div>
+  <button class="icon-btn" id="soundBtn" type="button" aria-label="Toggle sound" aria-pressed="true">
+    <svg class="ic-on"  viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/><path d="M19.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+    <svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>
+  </button>
+  <button class="icon-btn" id="helpBtn" type="button" aria-label="How to play">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.3a2.9 2.9 0 0 1 5.6 1c0 2-2.8 2.3-2.8 4"/><circle cx="12" cy="17.6" r="0.9" fill="currentColor" stroke="none"/></svg>
+  </button>
+</div>
+
+<!-- Floating "press E" prompt, positioned by JS -->
+<div class="prompt" id="prompt" aria-hidden="true">
+  <span class="prompt__key">E</span>
+  <span class="prompt__label">Open <b id="promptName">door</b></span>
+</div>
+
+<!-- Bottom hint -->
+<div class="hint" id="hint">
+  <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> walk</span>
+  <span><kbd>Space</kbd> jump</span>
+  <span><kbd>E</kbd> open door</span>
+  <span class="hint__click">or click the floor to walk</span>
+</div>
+
+<!-- ═══════════════ MOBILE CONTROLS ═══════════════ -->
+<div class="touch-ui" id="touchUI" aria-hidden="true">
+  <div class="joystick" id="joystick">
+    <div class="joystick__ring"></div>
+    <div class="joystick__knob" id="joystickKnob"></div>
+  </div>
+  <button class="round-btn round-btn--jump" id="jumpBtn" type="button" aria-label="Jump">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V6"/><path d="M6 12l6-6 6 6"/></svg>
+    <em>JUMP</em>
+  </button>
+  <button class="round-btn round-btn--use" id="useBtn" type="button" aria-label="Open door">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17"/><path d="M4 21h16"/><circle cx="13.4" cy="12.4" r="1"/></svg>
+    <em>OPEN</em>
+  </button>
+</div>
+
+<!-- ═══════════════ DOOR POPUP MODAL ═══════════════ -->
+<div class="modal-layer" id="modalLayer" aria-hidden="true">
+  <div class="modal-scrim" id="modalScrim"></div>
+
+  <div class="paper" id="modalPaper" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <!-- hand-drawn paper border -->
+    <svg class="paper__edge" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+      <path id="paperEdgePath" d="" />
+    </svg>
+
+    <button class="paper__close" id="modalClose" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6.5 L18 17.8"/><path d="M17.8 6.2 L6.2 18"/></svg>
+    </button>
+
+    <div class="paper__body">
+      <span class="paper__eyebrow" id="modalEyebrow">Door 01 · IBSU Entrant</span>
+      <h2 class="paper__title" id="modalTitle">Programs</h2>
+      <div class="paper__rule" aria-hidden="true">
+        <svg viewBox="0 0 300 12" preserveAspectRatio="none"><path d="M2 7 C 60 2, 120 11, 180 5 S 280 3, 298 8" /></svg>
+      </div>
+      <p class="paper__text" id="modalText">The door creaks open…</p>
+
+      <div class="paper__status" id="modalStatus" data-state="pending">
+        <span class="paper__spark" aria-hidden="true"></span>
+        <span id="modalStatusText">Opening a new tab…</span>
+      </div>
+
+      <div class="paper__actions">
+        <a class="btn btn--go" id="modalGo" href="#" target="_blank" rel="noopener noreferrer">
+          <span>Go to the page</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 L18 6"/><path d="M9 6h9v9"/></svg>
+        </a>
+        <button class="btn btn--ghost" id="modalBack" type="button">Keep exploring</button>
+      </div>
+
+      <p class="paper__url" id="modalUrl"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ HELP MODAL ═══════════════ -->
+<div class="modal-layer" id="helpLayer" aria-hidden="true">
+  <div class="modal-scrim" id="helpScrim"></div>
+  <div class="paper paper--help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <svg class="paper__edge" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+      <path id="helpEdgePath" d="" />
+    </svg>
+    <button class="paper__close" id="helpClose" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6.5 L18 17.8"/><path d="M17.8 6.2 L6.2 18"/></svg>
+    </button>
+    <div class="paper__body">
+      <span class="paper__eyebrow">A very short manual</span>
+      <h2 class="paper__title" id="helpTitle">How to play</h2>
+      <div class="paper__rule" aria-hidden="true">
+        <svg viewBox="0 0 300 12" preserveAspectRatio="none"><path d="M2 7 C 60 2, 120 11, 180 5 S 280 3, 298 8" /></svg>
+      </div>
+      <ul class="paper__list">
+        <li><b>Walk</b> — <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys. On a phone, drag the joystick.</li>
+        <li><b>Point &amp; click</b> — click anywhere on the floor and the stickman walks there. Click a door and he walks over and opens it.</li>
+        <li><b>Jump</b> — <kbd>Space</kbd> or the <b>JUMP</b> button.</li>
+        <li><b>Open a door</b> — stand close, then <kbd>E</kbd> / <kbd>Enter</kbd> or the <b>OPEN</b> button.</li>
+        <li>Six doors line the hall. Each one leads to a corner of IBSU admissions.</li>
+      </ul>
+      <div class="paper__actions">
+        <button class="btn btn--go" id="helpOk" type="button"><span>Got it</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<noscript>
+  <div class="noscript">This landing page is an interactive game and needs JavaScript.
+    You can go straight to <a href="https://ibsu.edu.ge/en/entrant/">ibsu.edu.ge/en/entrant</a>.</div>
+</noscript>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
