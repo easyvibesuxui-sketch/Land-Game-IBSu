@@ -32,9 +32,14 @@ import * as THREE from 'three';
 /* ============================================================================
    0. DOOR CONFIGURATION
    ----------------------------------------------------------------------------
-   Every door points at the IBSU entrant hub. `url` is the only thing you need
-   to touch: drop in the real deep link for each section when you have it and
+   `url` is the only thing you need to touch — drop a different link in and
    nothing else in the file has to change.
+
+   Three of these are confirmed IBSU pages: catalog-of-programs, tuition-fees
+   and seasonal-schools. The other three have no standalone page — Fees is
+   published on the same "Tuition Fees" page, and Calculation and Open Day sit
+   on the entrant hub itself — so they point at a page that exists rather than
+   at a guessed slug that would 404.
    ========================================================================== */
 
 const BASE_URL = 'https://ibsu.edu.ge/en/entrant/';
@@ -43,38 +48,41 @@ const DOOR_DEFS = [
   {
     name: 'Programs',
     side: 'L', z: -6,
-    url: BASE_URL + '#programs',
-    blurb: 'Bachelor, Master and PhD programmes across business, IT, law, education and the social sciences — taught in English and Georgian.'
+    url: 'https://ibsu.edu.ge/en/entrant/catalog-of-programs/',
+    blurb: 'The full catalogue — Bachelor, Master and PhD programmes across business, IT and engineering, education, the humanities and the social sciences, taught in English and in Georgian.'
   },
   {
     name: 'Tuition',
     side: 'R', z: -11,
-    url: BASE_URL + '#tuition',
-    blurb: 'What a year of study costs, how payments are scheduled, and the grants and scholarships that bring the number down.'
+    url: 'https://ibsu.edu.ge/en/entrant/tuition-fees/',
+    blurb: 'What a year of study costs, programme by programme, and the state and internal grants that bring the number down.'
   },
   {
     name: 'Fees',
     side: 'L', z: -17,
-    url: BASE_URL + '#fees',
-    blurb: 'Application fees, administrative charges and the one-off costs that sit alongside tuition. No surprises in the small print.'
+    // Same page as Tuition: IBSU publishes both under one "Tuition Fees" page.
+    url: 'https://ibsu.edu.ge/en/entrant/tuition-fees/',
+    blurb: 'The charges that sit alongside tuition, listed on the same page — what you pay, and when you pay it.'
   },
   {
     name: 'Calculation',
     side: 'R', z: -23,
-    url: BASE_URL + '#calculation',
-    blurb: 'Run the numbers. Work out your coefficients, your national exam scores and the grant percentage you can expect.'
+    // No standalone page found — the calculator lives on the entrant hub.
+    url: BASE_URL,
+    blurb: 'Run the numbers. Your final fee, including the state grant and IBSU’s own, is worked out at final registration.'
   },
   {
     name: 'Trainings For Pupils',
     side: 'L', z: -29,
-    url: BASE_URL + '#trainings-for-pupils',
-    blurb: 'Courses, labs and prep sessions for school pupils — a way to try university on for size long before you apply.'
+    url: 'https://ibsu.edu.ge/en/entrant/seasonal-schools/',
+    blurb: 'Seasonal schools and courses for pupils in grades IX–XII — architecture, design, business — a way to try university on for size long before you apply.'
   },
   {
     name: 'Open Day',
     side: 'R', z: -35,
-    url: BASE_URL + '#open-day',
-    blurb: 'Come and walk the real corridors. Meet the faculty, sit in on a class and ask the awkward questions in person.'
+    // No standalone page found — Open Day is announced on the entrant hub.
+    url: BASE_URL,
+    blurb: 'Every Friday at 3pm. Walk the real corridors, meet the faculty and ask the awkward questions in person — register in advance.'
   }
 ];
 

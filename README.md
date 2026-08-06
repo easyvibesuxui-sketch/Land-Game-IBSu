@@ -43,20 +43,30 @@ back to a generic cursive stack — the page never hangs on them.
 
 ---
 
-## ⚠️ The door URLs — read this first
+## The door URLs
 
-All six doors currently point at the entrant hub with a fragment appended:
+Three doors point at confirmed IBSU pages:
 
-```js
-const BASE_URL = 'https://ibsu.edu.ge/en/entrant/';
-// → https://ibsu.edu.ge/en/entrant/#programs, …#tuition, etc.
-```
+| Door | URL |
+| --- | --- |
+| Programs | `/en/entrant/catalog-of-programs/` |
+| Tuition | `/en/entrant/tuition-fees/` |
+| Trainings For Pupils | `/en/entrant/seasonal-schools/` |
 
-**These fragments are placeholders.** They were not verified against the live
-site, so unless anchors with those exact ids exist, each link lands on the hub
-page rather than the specific section. Swap in the real deep links in the
-`DOOR_DEFS` array at the top of `game.js` — it is the first thing in the file and
-the only place URLs appear:
+The other three have no standalone page of their own, so rather than guess a
+slug that would 404 they point at a page that exists:
+
+| Door | Points at | Why |
+| --- | --- | --- |
+| Fees | `/en/entrant/tuition-fees/` | IBSU publishes tuition and fees on one page |
+| Calculation | `/en/entrant/` | the fee calculator sits on the entrant hub |
+| Open Day | `/en/entrant/` | Open Day is announced on the hub, not a fixed page |
+
+These were resolved from a search index rather than by reading the site — the
+environment this was built in cannot reach `ibsu.edu.ge`. If someone with
+access finds real pages for Calculation or Open Day, swap them in.
+
+`DOOR_DEFS` at the top of `game.js` is the only place URLs appear:
 
 ```js
 const DOOR_DEFS = [
@@ -66,9 +76,9 @@ const DOOR_DEFS = [
 ```
 
 Editing that array is also how you rename a door, move it to the other wall
-(`side: 'L' | 'R'`), slide it along the hall (`z`, running 0 → -42), or change the
-copy in its popup. The room, the walls, the signs, the collision volumes and the
-click targets are all generated from it.
+(`side: 'L' | 'R'`), slide it along the hall (`z`, running 0 → -42), or change
+the copy in its popup. The room, the walls, the signs, the collision volumes,
+the click targets and the guide's door menu are all generated from it.
 
 ---
 
