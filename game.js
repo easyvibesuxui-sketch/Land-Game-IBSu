@@ -35,11 +35,8 @@ import * as THREE from 'three';
    `url` is the only thing you need to touch — drop a different link in and
    nothing else in the file has to change.
 
-   Three of these are confirmed IBSU pages: catalog-of-programs, tuition-fees
-   and seasonal-schools. The other three have no standalone page — Fees is
-   published on the same "Tuition Fees" page, and Calculation and Open Day sit
-   on the entrant hub itself — so they point at a page that exists rather than
-   at a guessed slug that would 404.
+   Fees deliberately shares the Tuition link: IBSU publishes both on one
+   "Tuition Fees" page. Open Day goes straight to the registration form.
    ========================================================================== */
 
 const BASE_URL = 'https://ibsu.edu.ge/en/entrant/';
@@ -67,9 +64,8 @@ const DOOR_DEFS = [
   {
     name: 'Calculation',
     side: 'R', z: -23,
-    // No standalone page found — the calculator lives on the entrant hub.
-    url: BASE_URL,
-    blurb: 'Run the numbers. Your final fee, including the state grant and IBSU’s own, is worked out at final registration.'
+    url: 'https://ibsu.edu.ge/entrant/calculation/',
+    blurb: 'Run the numbers. Work out what a year actually costs you once the state grant and IBSU’s own scholarship are taken off.'
   },
   {
     name: 'Trainings For Pupils',
@@ -80,9 +76,12 @@ const DOOR_DEFS = [
   {
     name: 'Open Day',
     side: 'R', z: -35,
-    // No standalone page found — Open Day is announced on the entrant hub.
-    url: BASE_URL,
-    blurb: 'Every Friday at 3pm. Walk the real corridors, meet the faculty and ask the awkward questions in person — register in advance.'
+    // The registration form. Stripped of /u/0/, authuser, pli, edit_requested
+    // and the fbclid tracker from the link as given — /u/0/ and authuser pin
+    // the form to Google account slot 0, which sends anyone signed into a
+    // second account to the wrong place or an error.
+    url: 'https://docs.google.com/forms/d/1gIFliUAAOBOoD4FF2G9rTPWaigSRr1kvcXZ9Y00iFBU/viewform',
+    blurb: 'Every Friday at 3pm. Walk the real corridors, meet the faculty and ask the awkward questions in person. Sign up on the form.'
   }
 ];
 

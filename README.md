@@ -45,26 +45,21 @@ back to a generic cursive stack — the page never hangs on them.
 
 ## The door URLs
 
-Three doors point at confirmed IBSU pages:
-
-| Door | URL |
+| Door | Goes to |
 | --- | --- |
-| Programs | `/en/entrant/catalog-of-programs/` |
-| Tuition | `/en/entrant/tuition-fees/` |
-| Trainings For Pupils | `/en/entrant/seasonal-schools/` |
+| Programs | `ibsu.edu.ge/en/entrant/catalog-of-programs/` |
+| Tuition | `ibsu.edu.ge/en/entrant/tuition-fees/` |
+| Fees | `ibsu.edu.ge/en/entrant/tuition-fees/` — IBSU publishes both on one page |
+| Calculation | `ibsu.edu.ge/entrant/calculation/` |
+| Trainings For Pupils | `ibsu.edu.ge/en/entrant/seasonal-schools/` |
+| Open Day | the Google Form registration link |
 
-The other three have no standalone page of their own, so rather than guess a
-slug that would 404 they point at a page that exists:
-
-| Door | Points at | Why |
-| --- | --- | --- |
-| Fees | `/en/entrant/tuition-fees/` | IBSU publishes tuition and fees on one page |
-| Calculation | `/en/entrant/` | the fee calculator sits on the entrant hub |
-| Open Day | `/en/entrant/` | Open Day is announced on the hub, not a fixed page |
-
-These were resolved from a search index rather than by reading the site — the
-environment this was built in cannot reach `ibsu.edu.ge`. If someone with
-access finds real pages for Calculation or Open Day, swap them in.
+Two notes on those last two. **Calculation** has no `/en/` in its path — that is
+the URL as supplied; if an English version exists, swap it in. The **Open Day**
+form link was cleaned before use: `/u/0/` and `authuser=0` pin a Google link to
+account slot 0, which sends anyone signed into a second Google account to the
+wrong place or an error, and `edit_requested`, `pli` and the `fbclid` tracker
+were artifacts of how the link was shared.
 
 `DOOR_DEFS` at the top of `game.js` is the only place URLs appear:
 
