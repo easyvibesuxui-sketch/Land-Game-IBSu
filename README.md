@@ -1,5 +1,7 @@
 # IBSU — The Ink Gallery
 
+**Live: https://ibsu-ink-gallery.netlify.app**
+
 An interactive mini-game landing page for [IBSU](https://ibsu.edu.ge/en/entrant/) admissions.
 You walk an ink stickman down a hand-drawn gallery hall and push open one of six
 doors; each one pops a sketched-paper modal and opens the matching section of the
@@ -29,6 +31,15 @@ python3 -m http.server 8000
 
 Any static host works: GitHub Pages, Netlify, Vercel, S3, or dropping the three
 files into an existing site.
+
+`netlify.toml` is already configured — no build command, publish from the repo
+root, and an explicit `text/javascript` content type for `game.js` (an ES module
+served with the wrong MIME type is refused by the browser). Connect the repo in
+Netlify and pushes deploy themselves.
+
+> The current live deploy is the single-file `dist/index.html`, uploaded
+> directly rather than built from the repo. Connecting the Git repo will switch
+> it to the multi-file version and make deploys automatic.
 
 ### Dependencies (all from CDN, already wired up in `index.html`)
 
