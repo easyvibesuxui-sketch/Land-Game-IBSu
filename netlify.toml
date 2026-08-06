@@ -1,0 +1,20 @@
+# Static site — no build step and no dependencies to install. index.html,
+# styles.css and game.js are served straight from the repo root, and Three.js,
+# GSAP and the two Google fonts are fetched from their CDNs by the browser.
+
+[build]
+  publish = "."
+  command = ""
+
+# game.js is an ES module, so it must be served with the right MIME type or
+# the browser refuses the import.
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Content-Type = "text/javascript; charset=utf-8"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
